@@ -26,19 +26,19 @@ svg{display:block}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .st{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:12px 4px 10px;text-align:center}
 .st .ic{width:36px;height:36px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;color:#fff}.st b{display:block;font-size:24px;line-height:1.1}.st span{font-size:11px;color:var(--mu)}
-.addb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:17px;border-radius:999px;background:linear-gradient(90deg,#7a4dff,#5b3df5);color:#fff;font-size:17px;font-weight:700;box-shadow:0 10px 26px rgba(91,61,245,.45);margin-bottom:14px;position:relative}.addb svg{position:absolute;inset-inline-end:20px}
-.chips{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
-.chip{display:flex;align-items:center;gap:6px;padding:11px 14px;border-radius:18px;background:var(--card);border:1px solid var(--bd);font-size:13px;font-weight:600;white-space:nowrap;color:var(--mu)}.chip.on{background:linear-gradient(135deg,#7a4dff,#5b3df5);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(91,61,245,.4)}
-.tk{position:relative;display:flex;align-items:center;gap:12px;padding:13px 14px;padding-inline-start:20px;border-radius:20px;background:var(--card);border:1px solid var(--bd);margin-bottom:12px;overflow:hidden}
+.addb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:17px;border-radius:999px;background:linear-gradient(90deg,#7a4dff,#5b3df5);color:#fff;font-size:17px;font-weight:700;box-shadow:0 10px 26px rgba(91,61,245,.45);margin-bottom:14px;position:relative}.addb svg{position:absolute;inset-inline-end:20px;top:50%;transform:translateY(-50%)}
+.chips{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
+.chip{display:flex;align-items:center;gap:5px;padding:10px 10px;border-radius:16px;background:var(--card);border:1px solid var(--bd);font-size:12px;font-weight:600;white-space:nowrap;color:var(--mu);flex:none}.chip.on{background:linear-gradient(135deg,#7a4dff,#5b3df5);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(91,61,245,.4)}
+.tk{position:relative;display:flex;align-items:center;gap:10px;padding:12px 12px;padding-inline-start:18px;border-radius:20px;background:var(--card);border:1px solid var(--bd);margin-bottom:12px;overflow:hidden}
 .tk:before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:6px;background:var(--c)}
 .tk.pk{--c:var(--pk)}.tk.or{--c:var(--or)}.tk.bl{--c:var(--bl)}.tk.dn{--c:var(--pu)}
-.ck{width:46px;height:46px;border-radius:50%;border:2.5px solid var(--mu);background:transparent;display:grid;place-items:center;padding:0;flex:none;color:#fff}.tk.dn .ck{background:var(--pu);border-color:var(--pu);box-shadow:0 4px 14px rgba(139,92,246,.5)}
-.bd{flex:1;min-width:0}.bd b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bd em{display:block;font-style:normal;font-size:13px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bd span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mu);margin-top:2px}.bd span.ov{color:var(--pk)}
+.ck{width:42px;height:42px;border-radius:50%;border:2.5px solid var(--mu);background:transparent;display:grid;place-items:center;padding:0;flex:none;color:#fff}.tk.dn .ck{background:var(--pu);border-color:var(--pu);box-shadow:0 4px 14px rgba(139,92,246,.5)}
+.bd{flex:1;min-width:0}.bd b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;line-height:1.3;word-break:break-word}.bd em{display:block;font-style:normal;font-size:13px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd span{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mu);margin-top:3px;white-space:nowrap}.bd span.ov{color:var(--pk)}
 .tk.dn .bd b{opacity:.75}
-.bg{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.bg{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}.rt{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
 .bg.pk{background:rgba(244,63,94,.18);color:#ff7a94}.bg.or{background:rgba(245,158,11,.2);color:#fbbf24}.bg.bl{background:rgba(59,130,246,.2);color:#6aa5ff}.bg.g{background:rgba(34,197,94,.2);color:#4ade80}
-.mn{background:none;padding:6px;color:var(--mu);flex:none}
+.mn{background:none;padding:2px 6px;color:var(--mu);flex:none}
 .empty{text-align:center;color:var(--mu);padding:28px 10px}
 h2{font-size:14px;color:var(--mu);margin:18px 4px 10px;font-weight:700}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:12px}
@@ -94,7 +94,7 @@ textarea{width:100%;height:80px;background:var(--in);color:var(--tx);border:1px 
 <div id="tl"></div>
 </section>
 
-<section class="page" id="p-stats" id="st2"><div id="sv"></div></section>
+<section class="page" id="p-stats"><div id="sv"></div></section>
 
 <section class="page" id="p-prof"><div id="pv"></div></section>
 
@@ -143,7 +143,7 @@ var IC={check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',clock:'<circle cx="12" cy="12
 star:'<path fill="currentColor" stroke="none" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',heart:'<path fill="currentColor" stroke="none" d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',pie:'<path fill="currentColor" stroke="none" d="M12 3a9 9 0 1 0 9 9h-9z"/>',
 flame:'<path fill="currentColor" stroke="none" d="M12 2c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',bolt:'<path fill="currentColor" stroke="none" d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
 home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',tasks:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',stats:'<path d="M5 20V11M12 20V4M19 20v-6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>',
-globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
 grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'};
 function ic(n,s){s=s||22;return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}
 /* بيانات */
@@ -168,14 +168,14 @@ function filt(f){var d=today(),e=add(6),L=S.tasks.filter(function(t){
  if(f==='pri')return t.pri==='h';return true});return L.sort(sorter)}
 /* واجهة */
 function card(t){var d=today(),dn=isDone(t,d),ov=t.rep==='n'&&!dn&&t.date<d,pc={h:'pk',m:'or',l:'bl'}[t.pri],pi={h:'star',m:'pie',l:'heart'}[t.pri],when=(t.rep==='n'?dayLbl(t.date):T(t.rep==='d'?'r_d':'r_w'))+(t.time?' • '+t.time:'');
- return '<div class="tk '+(dn?'dn':pc)+'"><button class="ck" onclick="tog('+t.id+')">'+(dn?ic('check',24):'')+'</button><div class="bd" onclick="openSheet('+t.id+')"><b>'+esc(t.title)+'</b>'+(t.note?'<em>'+esc(t.note)+'</em>':'')+'<span class="'+(ov?'ov':'')+'">'+ic('clock',14)+(ov?T('over')+' · ':'')+when+'</span></div><div class="bg '+(dn?'g':pc)+'">'+(dn?ic('check',14)+T('done'):ic(pi,14)+T('p_'+t.pri))+'</div><button class="mn" onclick="openSheet('+t.id+')">'+ic('dots',20)+'</button></div>'}
+ return '<div class="tk '+(dn?'dn':pc)+'"><button class="ck" onclick="tog('+t.id+')">'+(dn?ic('check',24):'')+'</button><div class="bd" onclick="openSheet('+t.id+')"><b>'+esc(t.title)+'</b>'+(t.note?'<em>'+esc(t.note)+'</em>':'')+'<span class="'+(ov?'ov':'')+'">'+ic('clock',14)+(ov?T('over')+' · ':'')+when+'</span></div><div class="rt"><button class="mn" onclick="openSheet('+t.id+')">'+ic('dots',20)+'</button><div class="bg '+(dn?'g':pc)+'">'+(dn?ic('check',14)+T('done'):ic(pi,14)+T('p_'+t.pri))+'</div></div></div>'}
 function render(){
  var d=today(),tot=S.tasks.length,cm=S.tasks.filter(function(t){return isDone(t,d)}).length,pe=tot-cm,pg=tot?Math.round(cm*100/tot):0;
  $('hq').textContent=T('q');var o=LI?D.q[0]:D.q[1];$('hq2').textContent=o;
  var C=[['#6d4aff','check',tot,'s_tot','var(--tx)'],['#22c55e','check',cm,'s_done','#4ade80'],['#f59e0b','clock',pe,'s_pend','#fbbf24'],['#f43f5e','flame',pg+'%','s_prog','#ff7a94']];
  $('stats').innerHTML=C.map(function(c){return '<div class="st"><div class="ic" style="background:'+c[0]+'">'+ic(c[1],20)+'</div><b>'+c[2]+'</b><span style="color:'+c[4]+'">'+T(c[3])+'</span></div>'}).join('');
  var F=[['all','grid','f_all'],['today','cal','f_today'],['week','stats','f_week'],['pri','star','f_pri']];
- $('chips').innerHTML=F.map(function(f){return '<button class="chip '+(S.flt===f[0]?'on':'')+'" onclick="S.flt=\''+f[0]+'\';save();render()">'+ic(f[1],16)+T(f[2])+'</button>'}).join('');
+ $('chips').innerHTML=F.map(function(f){return '<button class="chip '+(S.flt===f[0]?'on':'')+'" onclick="S.flt=\''+f[0]+'\';save();render()">'+ic(f[1],14)+T(f[2])+'</button>'}).join('');
  var L=filt(S.flt);$('list').innerHTML=L.length?L.map(card).join(''):'<div class="empty">'+T('empty')+'</div>';
  renderTasks();renderStats();renderProf();
 }
