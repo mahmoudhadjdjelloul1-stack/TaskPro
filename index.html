@@ -69,7 +69,7 @@ textarea{width:100%;height:80px;background:var(--in);color:var(--tx);border:1px 
 .nx{background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(91,61,245,.14))}.nx b{display:block;font-size:18px;margin:2px 0 6px}.nx .btn{margin-top:4px;padding:12px}
 .ovc{display:flex;align-items:center;gap:10px;border-color:rgba(244,63,94,.4);background:rgba(244,63,94,.1)}.ovc span{flex:1;font-size:14px}.ovc .btn{width:auto;margin:0;padding:10px 14px;font-size:13px}
 .nbn{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;background:linear-gradient(135deg,#7a4dff,#5b3df5);color:#fff;border-radius:18px;padding:12px 16px;z-index:70;display:none;box-shadow:0 12px 30px rgba(0,0,0,.45)}.nbn b{display:block}.nbn span{font-size:13px;opacity:.9}
-.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.sr{display:flex;gap:8px;margin-top:6px}.sr input{margin:0;flex:1}.pl{flex:none;width:52px;border-radius:14px;background:linear-gradient(135deg,#7a4dff,#5b3df5);color:#fff;display:grid;place-items:center;padding:0}
+.two2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}.two2>div{min-width:0}.two2 input{min-width:0;width:100%;max-width:100%;-webkit-appearance:none;appearance:none;text-align:center;display:block}.sr{display:flex;gap:8px;margin-top:6px}.sr input{margin:0;flex:1}.pl{flex:none;width:52px;border-radius:14px;background:linear-gradient(135deg,#7a4dff,#5b3df5);color:#fff;display:grid;place-items:center;padding:0}
 </style>
 </head>
 <body>
@@ -162,7 +162,7 @@ Object.assign(D,{cal:['تذكير في التقويم','Add reminder to Calendar
 Object.assign(D,{
 goal:['هدف اليوم','Daily goal','Objectif du jour'],goal_u:['مهام','tasks','tâches'],goal_ok:['🎯 حققت هدف اليوم!','🎯 Daily goal reached!','🎯 Objectif atteint !'],nxt:['التالي عليك الآن','Up next for you','À faire maintenant'],
 f_t:['وضع التركيز','Focus mode','Mode concentration'],f_start:['ابدأ التركيز','Start focus','Démarrer'],f_pause:['إيقاف مؤقت','Pause','Pause'],f_resume:['استئناف','Resume','Reprendre'],rst:['إعادة','Reset','Réinitialiser'],f_free:['تركيز حر (بدون مهمة)','Free focus (no task)','Concentration libre'],
-f_today:['اليوم: {m} دقيقة • {s} جلسات','Today: {m} min • {s} sessions','Aujourd’hui : {m} min • {s} sessions'],f_end:['انتهى وقت التركيز','Focus session finished','Session terminée'],f_end_d:['أحسنت! خذ استراحة قصيرة.','Well done! Take a short break.','Bien joué ! Fais une courte pause.'],f_mark:['تعلّم المهمة كمكتملة؟','Mark the task as done?','Marquer la tâche comme terminée ?'],
+f_stat:['اليوم: {m} دقيقة • {s} جلسات','Today: {m} min • {s} sessions','Aujourd’hui : {m} min • {s} sessions'],f_end:['انتهى وقت التركيز','Focus session finished','Session terminée'],f_end_d:['أحسنت! خذ استراحة قصيرة.','Well done! Take a short break.','Bien joué ! Fais une courte pause.'],f_mark:['تعلّم المهمة كمكتملة؟','Mark the task as done?','Marquer la tâche comme terminée ?'],
 ov_n:['{n} مهام متأخرة','{n} overdue tasks','{n} tâches en retard'],ov_b:['انقلها لليوم','Move to today','Déplacer à aujourd’hui'],due_now:['حان وقت المهمة','Time for this task','C’est l’heure'],
 dg:['اليوم عندك {a} مهام، و{b} متأخرة','Today: {a} tasks, {b} overdue','Aujourd’hui : {a} tâches, {b} en retard'],
 se_goal:['هدف اليوم (عدد المهام)','Daily goal (tasks)','Objectif du jour (tâches)'],se_rem:['التذكيرات والتنبيهات','Reminders & alerts','Rappels et alertes'],al_t:['تنبيهات داخل التطبيق (صوت ورسالة)','In-app alerts (sound & banner)','Alertes dans l’app (son et bannière)'],on:['مفعّل','On','Activé'],off:['متوقف','Off','Désactivé'],
@@ -285,7 +285,7 @@ function rescue(){var d=today();S.tasks.forEach(function(t){if(t.rep==='n'&&!t.d
 var F={run:false,end:0,left:0,tot:25,task:'',wl:null};
 function startFocus(id){F.task=String(id);F.left=0;F.run=false;location.hash='#focus'}
 function focusUI(){var sel=$('ft'),d=today();sel.innerHTML='<option value="">'+T('f_free')+'</option>'+S.tasks.filter(function(t){return !isDone(t,d)}).map(function(t){return '<option value="'+t.id+'">'+esc(t.title)+'</option>'}).join('');sel.value=F.task||'';
- $('fd').innerHTML=[15,25,45].map(function(m){return '<button class="'+(F.tot===m?'on':'')+'" onclick="setFm('+m+')">'+m+'′</button>'}).join('');fdraw();var f=(S.focus||{})[d]||{m:0,s:0};$('fst').textContent=T('f_today').replace('{m}',f.m).replace('{s}',f.s)}
+ $('fd').innerHTML=[15,25,45].map(function(m){return '<button class="'+(F.tot===m?'on':'')+'" onclick="setFm('+m+')">'+m+'′</button>'}).join('');fdraw();var f=(S.focus||{})[d]||{m:0,s:0};$('fst').textContent=T('f_stat').replace('{m}',f.m).replace('{s}',f.s)}
 function setFm(m){if(F.run)return;F.tot=m;F.left=0;focusUI()}
 function fdraw(){var tot=F.tot*60000,left=F.run?Math.max(0,F.end-Date.now()):(F.left||tot),s=Math.ceil(left/1000),pc=Math.round((1-left/tot)*100);$('fc').textContent=p2(Math.floor(s/60))+':'+p2(s%60);$('fr').style.background='conic-gradient(#8b5cf6 0 '+pc+'%,var(--in) '+pc+'% 100%)';$('fgo').textContent=F.run?T('f_pause'):(F.left?T('f_resume'):T('f_start'))}
 function fgo(){unlockAudio();if(F.run){F.left=F.end-Date.now();F.run=false;fdraw();return}F.task=$('ft').value;if(!F.left)F.left=F.tot*60000;F.end=Date.now()+F.left;F.run=true;try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){F.wl=l}).catch(function(){})}catch(e){}fdraw()}
