@@ -414,7 +414,7 @@ function syncCloud(manual){if(!S.account||!S.account.token||!S.cloud||!S.cloud.u
   }
   var payload={tasks:S.tasks,hist:S.hist||[],focus:S.focus||{},rewards:S.rewards||[],spent:S.spent||0,name:S.name||'',av:S.av||'🙂',th:S.th||'dark',acc:S.acc||'purple',goal:S.goal||3,updatedAt:S.updatedAt||Date.now()};
   return fetch(S.cloud.url+'/rest/v1/user_backups',{method:'POST',headers:{'Content-Type':'application/json','apikey':S.cloud.key,'Authorization':'Bearer '+S.account.token,'Prefer':'resolution=merge-duplicates'},body:JSON.stringify({user_id:uid,payload:payload,updated_at:new Date(payload.updatedAt).toISOString()})});
- }).then(function(){if(manual)toast(T('acc_synced'));updateSyncUI()}).catch(function(){if(manual)toast(T('acc_fail'))})}
+ }).then(function(){if(manual)toast(T('acc_synced'));updateSyncUI()}).catch(function(err){if(manual)toast((err&&err.message)||T('acc_fail'))})}
 function updateSyncUI(){var on=!!(S.account&&S.account.token&&S.cloud&&S.cloud.url&&S.cloud.key);$('syncLbl').textContent=on?'☁️ '+S.account.email:(S.account?S.account.email:T('tag'))}
 /* نافذة المهمة */
 var ED={id:null,pri:'m',rep:'n',cat:'gen',days:[],lead:0,sub:[]};
