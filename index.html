@@ -242,8 +242,10 @@ function ds(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())
 function pd(s){var a=(s||'').split('-');return new Date(+a[0]||2026,(+a[1]||1)-1,+a[2]||1)}
 function add(n){var d=new Date();d.setDate(d.getDate()+n);return ds(d)}
 function today(){return ds(new Date())}
+function cleanSbUrl(u){return String(u||'').trim().replace(/^\[+|\]+$/g,'').replace(/\/+$/,'')}
+function cleanSbKey(k){return String(k||'').trim().replace(/^\[+|\]+$/g,'')}
 var S=load(),LAST_DEL=null,UNDO_T=null;
-function load(){var d=null;try{d=JSON.parse(localStorage.getItem(K))}catch(e){}if(!d||!Array.isArray(d.tasks))d={tasks:[],name:'',av:'🙂',th:'dark',acc:'purple',lang:'',since:today(),flt:'all',cflt:'all',seeded:false,spent:0,rewards:[],updatedAt:Date.now(),account:null,cloud:{url:'',key:''}};if(!d.cflt)d.cflt='all';if(!d.acc)d.acc='purple';if(!d.spent)d.spent=0;if(!Array.isArray(d.rewards))d.rewards=[{t:'استراحة 30 دقيقة ☕',c:50},{t:'جلسة ألعاب 🎮',c:100}];if(!d.cloud)d.cloud={url:'',key:''};return d}
+function load(){var d=null;try{d=JSON.parse(localStorage.getItem(K))}catch(e){}if(!d||!Array.isArray(d.tasks))d={tasks:[],name:'',av:'🙂',th:'dark',acc:'purple',lang:'',since:today(),flt:'all',cflt:'all',seeded:false,spent:0,rewards:[],updatedAt:Date.now(),account:null,cloud:{url:'',key:''}};if(!d.cflt)d.cflt='all';if(!d.acc)d.acc='purple';if(!d.spent)d.spent=0;if(!Array.isArray(d.rewards))d.rewards=[{t:'استراحة 30 دقيقة ☕',c:50},{t:'جلسة ألعاب 🎮',c:100}];if(!d.cloud)d.cloud={url:'',key:''};d.cloud.url=cleanSbUrl(d.cloud.url);d.cloud.key=cleanSbKey(d.cloud.key);return d}
 function save(skipSync){S.updatedAt=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(!skipSync&&S.account&&S.account.token&&S.cloud&&S.cloud.url&&S.cloud.key)syncCloud(false)}
 function seed(){if(S.seeded)return;S.seeded=true;var i=Date.now();S.tasks=[{id:i+1,order:0,title:T('sd1'),note:'',url:'',date:add(-1),time:'',lead:0,pri:'m',cat:'fit',rep:'n',days:[],done:true,doneAt:add(-1)},{id:i+2,order:1,title:T('sd2'),note:'',url:'',date:today(),time:'16:00',lead:10,pri:'h',cat:'study',rep:'n',days:[],sub:[{t:'مراجعة الدرس',d:true},{t:'حل تمرينين',d:false}],done:false},{id:i+3,order:2,title:T('sd3'),note:'',url:'',date:add(1),time:'18:00',lead:0,pri:'m',cat:'pers',rep:'n',days:[],sub:[],done:false},{id:i+4,order:3,title:T('sd4'),note:'',url:'',date:add(3),time:'20:00',lead:0,pri:'l',cat:'study',rep:'n',days:[],sub:[],done:false}];save(true)}
 function appears(t,d){if(!t.rep||t.rep==='n')return t.date===d;if(d<(t.date||'0000-00-00'))return false;var dow=pd(d).getDay();if(t.rep==='d')return true;if(t.rep==='w'){if(Array.isArray(t.days)&&t.days.length)return t.days.indexOf(dow)>-1;return dow===pd(t.date).getDay()}return t.date===d}
@@ -382,29 +384,64 @@ function renderProf(){
  '<button class="btn s" onclick="syncCloud(true)">'+T('acc_sync')+'</button>'+
  '<div class="lbl" style="margin-top:12px">'+T('acc_cfg')+'</div>'+
  '<input id="sbUrl" placeholder="https://xxx.supabase.co" value="'+esc((S.cloud&&S.cloud.url)||'')+'">'+
- '<input id="sbKey" placeholder="Supabase Anon Key" value="'+esc((S.cloud&&S.cloud.key)||'')+'">'+
+ '<input id="sbKey" placeholder="Supabase Anon / Publishable Key" value="'+esc((S.cloud&&S.cloud.key)||'')+'">'+
  '<button class="btn s" onclick="saveCloudCfg()">'+T('acc_save')+'</button></div>'+
  '<h2>'+T('pr_bad')+'</h2><div class="bgs">'+[[ev.length>=1,'🎯','b1'],[ev.length>=10,'⭐','b2'],[ev.length>=50,'🏆','b3'],[sk>=7,'🔥','b4']].map(function(b){return '<div class="'+(b[0]?'on':'')+'"><span>'+b[1]+'</span>'+T(b[2])+'</div>'}).join('')+'</div>'+
  '<h2>'+T('rew_t')+' ('+axp+' XP)</h2><div class="card">'+
  (S.rewards||[]).map(function(r,i){return '<div class="rew"><b>'+esc(r.t)+'</b><span>'+r.c+' XP</span><button onclick="buyRew('+i+')">'+T('rew_b')+'</button><button class="x" onclick="delRew('+i+')">✕</button></div>'}).join('')+
  '<div class="subadd" style="margin-top:10px;margin-bottom:0"><input id="rn" placeholder="'+T('rew_ph')+'"><input id="rc" type="number" placeholder="50" style="flex:0 0 70px;text-align:center"><button onclick="addRew()">+</button></div></div>'}
 /* الحساب والمزامنة السحابية */
-function saveCloudCfg(){S.cloud={url:($('sbUrl').value||'').trim().replace(/\/+$/,''),key:($('sbKey').value||'').trim()};save(true);updateSyncUI();toast(T('copied'))}
-function authAction(mode){var email=($('accEmail').value||'').trim(),pass=($('accPass').value||'').trim();
+function saveCloudCfg(){
+ var u=cleanSbUrl($('sbUrl').value),k=cleanSbKey($('sbKey').value);
+ if(k.indexOf('sb_secret_')===0){toast('Secret key not allowed');return}
+ S.cloud={url:u,key:k};
+ if($('sbUrl'))$('sbUrl').value=u;
+ if($('sbKey'))$('sbKey').value=k;
+ save(true);updateSyncUI();toast(T('copied'))
+}
+function authAction(mode){
+ var email=($('accEmail').value||'').trim(),pass=($('accPass').value||'').trim();
  if(mode==='logout'){S.account=null;save(true);updateSyncUI();renderProf();return}
  if(!email){toast(T('acc_fail'));return}
- if(!S.cloud||!S.cloud.url||!S.cloud.key){S.account={email:email,mode:'local'};save(true);updateSyncUI();renderProf();toast(T('copied'));return}
+ var u=cleanSbUrl((S.cloud&&S.cloud.url)||($('sbUrl')&&$('sbUrl').value)||'');
+ var k=cleanSbKey((S.cloud&&S.cloud.key)||($('sbKey')&&$('sbKey').value)||'');
+ if(!u||!k){S.account={email:email,mode:'local'};save(true);updateSyncUI();renderProf();toast(T('copied'));return}
+ if(k.indexOf('sb_secret_')===0){toast('Secret key not allowed');return}
+ S.cloud={url:u,key:k};
  var ep=mode==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password';
- fetch(S.cloud.url+ep,{method:'POST',headers:{'Content-Type':'application/json','apikey':S.cloud.key},body:JSON.stringify({email:email,password:pass})})
- .then(function(r){return r.json()}).then(function(j){
-  var tok=j.access_token||(j.session&&j.session.access_token);
-  if(!tok){toast(j.error_description||j.msg||T('acc_fail'));return}
-  S.account={email:email,token:tok,userId:j.user&&j.user.id};save(true);updateSyncUI();syncCloud(true);renderProf();
- }).catch(function(){toast(T('acc_fail'))})}
-function syncCloud(manual){if(!S.account||!S.account.token||!S.cloud||!S.cloud.url||!S.cloud.key){if(manual)toast(T('acc_fail'));return}
+ fetch(u+ep,{
+  method:'POST',
+  headers:{'Content-Type':'application/json','apikey':k,'Authorization':'Bearer '+k},
+  body:JSON.stringify({email:email,password:pass})
+ }).then(function(r){
+  return r.json().catch(function(){return {}}).then(function(j){
+   if(!r.ok)throw new Error(j.error_description||j.msg||j.message||('Auth '+r.status));
+   return j;
+  });
+ }).then(function(j){
+  var sess=j.session||j;
+  var tok=sess.access_token;
+  var usr=j.user||sess.user||{};
+  if(!tok){toast(mode==='signup'?'Check email to confirm':'Auth failed');return}
+  S.account={email:email,token:tok,refreshToken:sess.refresh_token||'',userId:usr.id||''};
+  save(true);updateSyncUI();syncCloud(true);renderProf();
+ }).catch(function(err){toast((err&&err.message)||T('acc_fail'))})
+}
+function syncCloud(manual){
+ var u=cleanSbUrl((S.cloud&&S.cloud.url)||'');
+ var k=cleanSbKey((S.cloud&&S.cloud.key)||'');
+ if(!S.account||!S.account.token||!u||!k){if(manual)toast(T('acc_fail'));return}
  var uid=S.account.userId;
- fetch(S.cloud.url+'/rest/v1/user_backups?user_id=eq.'+encodeURIComponent(uid)+'&select=payload,updated_at',{headers:{'apikey':S.cloud.key,'Authorization':'Bearer '+S.account.token}})
- .then(function(r){return r.json()}).then(function(rows){
+ if(!uid){if(manual)toast('Missing user ID, sign in again');return}
+ S.cloud={url:u,key:k};
+ fetch(u+'/rest/v1/user_backups?user_id=eq.'+encodeURIComponent(uid)+'&select=payload,updated_at',{
+  headers:{'apikey':k,'Authorization':'Bearer '+S.account.token}
+ }).then(function(r){
+  return r.json().catch(function(){return []}).then(function(rows){
+   if(!r.ok)throw new Error((rows&&rows.message)||('Fetch '+r.status));
+   return rows;
+  });
+ }).then(function(rows){
   var remote=rows&&rows[0];
   if(remote&&remote.payload&&(remote.payload.updatedAt||0)>(S.updatedAt||0)){
    var keepCloud=S.cloud,keepAcc=S.account;
@@ -413,8 +450,19 @@ function syncCloud(manual){if(!S.account||!S.account.token||!S.cloud||!S.cloud.u
    render();
   }
   var payload={tasks:S.tasks,hist:S.hist||[],focus:S.focus||{},rewards:S.rewards||[],spent:S.spent||0,name:S.name||'',av:S.av||'🙂',th:S.th||'dark',acc:S.acc||'purple',goal:S.goal||3,updatedAt:S.updatedAt||Date.now()};
-  return fetch(S.cloud.url+'/rest/v1/user_backups',{method:'POST',headers:{'Content-Type':'application/json','apikey':S.cloud.key,'Authorization':'Bearer '+S.account.token,'Prefer':'resolution=merge-duplicates'},body:JSON.stringify({user_id:uid,payload:payload,updated_at:new Date(payload.updatedAt).toISOString()})});
- }).then(function(){if(manual)toast(T('acc_synced'));updateSyncUI()}).catch(function(err){if(manual)toast((err&&err.message)||T('acc_fail'))})}
+  return fetch(u+'/rest/v1/user_backups?on_conflict=user_id',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':k,'Authorization':'Bearer '+S.account.token,'Prefer':'resolution=merge-duplicates,return=representation'},
+   body:JSON.stringify({user_id:uid,payload:payload,updated_at:new Date(payload.updatedAt).toISOString()})
+  }).then(function(r){
+   return r.json().catch(function(){return {}}).then(function(j){
+    if(!r.ok)throw new Error(j.message||j.details||('Sync '+r.status));
+    return j;
+   });
+  });
+ }).then(function(){if(manual)toast(T('acc_synced'));updateSyncUI()})
+ .catch(function(err){if(manual)toast((err&&err.message)||T('acc_fail'))})
+}
 function updateSyncUI(){var on=!!(S.account&&S.account.token&&S.cloud&&S.cloud.url&&S.cloud.key);$('syncLbl').textContent=on?'☁️ '+S.account.email:(S.account?S.account.email:T('tag'))}
 /* نافذة المهمة */
 var ED={id:null,pri:'m',rep:'n',cat:'gen',days:[],lead:0,sub:[]};
@@ -498,7 +546,7 @@ function setsUI(){
  $('acg').innerHTML=ACCS.map(function(a){return '<button style="background:'+a[1]+'" class="'+((S.acc||'purple')===a[0]?'on':'')+'" onclick="setAcc(\''+a[0]+'\')"></button>'}).join('');
  $('alg').innerHTML=[true,false].map(function(v){return '<button class="'+((S.alerts!==false)===v?'on':'')+'" onclick="S.alerts='+v+';save(true);setsUI()">'+T(v?'on':'off')+'</button>'}).join('');$('mtm').value=S.mt||'08:00';$('etm').value=S.et||'21:00';nStatus()}
 function setAcc(a){S.acc=a;save();document.documentElement.setAttribute('data-accent',a);setsUI();vib(10)}
-function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},1800)}
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2800)}
 function dlJSON(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='taskpro-backup.json';document.body.appendChild(a);a.click();a.remove();toast(T('copied'))}
 function impFile(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('xd').value=r.result;impD()};r.readAsText(f);e.target.value=''}
 function expD(){var t=JSON.stringify(S);$('xd').value=t;try{navigator.clipboard.writeText(t).then(function(){$('xm').textContent=T('copied')},function(){$('xm').textContent=T('cpman')})}catch(e){$('xm').textContent=T('cpman')}}
