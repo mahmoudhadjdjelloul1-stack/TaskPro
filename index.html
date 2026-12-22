@@ -71,6 +71,8 @@ input,select{width:100%;background:var(--in);color:var(--tx);border:1px solid va
 .cal-d{padding:8px 2px;border-radius:12px;background:var(--in);font-size:13px;position:relative;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 .cal-d.out{opacity:.35;cursor:default}.cal-d.tod{outline:2px solid var(--pu)}.cal-d.sel{background:linear-gradient(135deg,var(--pu),var(--pu2));color:#fff;font-weight:700}
 .cal-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;margin-top:2px}
+.wk-row{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:var(--in);margin-bottom:7px;cursor:pointer}.wk-row.sel{outline:2px solid var(--pu);background:rgba(139,92,246,.16)}
+.cmp-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-top:6px}.cmp-pill.up{background:rgba(34,197,94,.18);color:#4ade80}.cmp-pill.dn{background:rgba(244,63,94,.18);color:#ff7a94}
 #ov{position:fixed;inset:0;background:rgba(5,3,20,.6);display:none;align-items:flex-end;z-index:30;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .sheet{width:100%;max-height:92vh;overflow:auto;background:var(--bg2);border-radius:28px 28px 0 0;border:1px solid var(--bd);padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}.sheet h3{margin:0 0 14px;font-size:19px}
 .fab{position:fixed;inset-inline-end:18px;bottom:calc(106px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,var(--pu),var(--pu2));color:#fff;display:grid;place-items:center;padding:0;box-shadow:0 10px 26px rgba(91,61,245,.55);z-index:6}
@@ -128,13 +130,14 @@ textarea{width:100%;height:80px;background:var(--in);color:var(--tx);border:1px 
 </section>
 
 <section class="page" id="p-cal">
+<div class="seg" id="calModes" style="margin-bottom:10px"></div>
 <div class="card">
 <div class="cal-h">
-<button onclick="shiftMonth(-1)">‹</button>
+<button onclick="shiftCal(-1)">‹</button>
 <b id="calTitle"></b>
-<button onclick="shiftMonth(1)">›</button>
+<button onclick="shiftCal(1)">›</button>
 </div>
-<div class="cal-g" id="calGrid"></div>
+<div id="calBody"></div>
 </div>
 <h2 id="calSelHdr"></h2>
 <div id="calList"></div>
@@ -174,6 +177,7 @@ textarea{width:100%;height:80px;background:var(--in);color:var(--tx);border:1px 
 <h2 data-i="se_bk"></h2><div class="card">
 <p class="lbl" id="bkst" style="margin-bottom:8px"></p>
 <div class="seg"><button onclick="dlJSON()" data-i="exp_f"></button><button onclick="$('jf').click()" data-i="imp_f"></button></div>
+<button class="btn s" onclick="restorePreImport()" data-i="restore_bak"></button>
 <input type="file" id="jf" accept=".json,application/json" style="display:none" onchange="impFile(event)">
 <textarea id="xd" spellcheck="false"></textarea><div class="seg" style="margin:0"><button onclick="expD()" data-i="exp"></button><button onclick="impD()" data-i="imp"></button></div><p class="lbl" style="margin-top:10px" data-i="bkn"></p><p class="lbl" id="xm"></p></div>
 <button class="btn x" onclick="resetAll()" data-i="se_reset"></button>
@@ -191,7 +195,7 @@ textarea{width:100%;height:80px;background:var(--in);color:var(--tx);border:1px 
 <div id="ov" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
 
 <script>
-var $=function(i){return document.getElementById(i)},K='tp_v1',LC=['ar','en','fr'],LOC={ar:'ar-u-nu-latn',en:'en',fr:'fr'},LI=0;
+var $=function(i){return document.getElementById(i)},K='tp_v1',PRE_BAK='tp_pre_import_bak',LC=['ar','en','fr'],LOC={ar:'ar-u-nu-latn',en:'en',fr:'fr'},LI=0;
 var D={
 tag:['نظّم • خطّط • أنجز','Organize • Plan • Achieve','Organise • Planifie • Réussis'],
 q:['كل يوم فرصة جديدة للإنجاز','Every day is a new chance to achieve','Chaque jour est une nouvelle chance de réussir'],
@@ -208,11 +212,13 @@ snz_10:['+10د','+10m','+10m'],snz_60:['+1س','+1h','+1h'],snz_tmr:['للغد','
 tpl_t:['قوالب سريعة','Quick templates','Modèles rapides'],tp1:['📚 مذاكرة امتحان','📚 Exam Study','📚 Révision'],tp2:['💪 حصة رياضة','💪 Workout','💪 Sport'],tp3:['🗓️ تخطيط الأسبوع','🗓️ Weekly Plan','🗓️ Plan semaine'],
 c_all:['كل التصنيفات','All categories','Toutes'],c_gen:['📌 عام','📌 General','📌 Général'],c_work:['💼 عمل','💼 Work','💼 Travail'],c_study:['📚 دراسة','📚 Study','📚 Études'],c_fit:['💪 رياضة','💪 Fitness','💪 Sport'],c_pers:['🌿 شخصي','🌿 Personal','🌿 Perso'],
 rev_btn:['🌙 مراجعة اليوم وتخطيط الغد','🌙 Evening review & plan tomorrow','🌙 Bilan du soir'],rev_t:['مراجعة مهام اليوم','Today’s review','Bilan du jour'],rev_empty:['ممتاز! لا توجد مهام غير مكتملة اليوم 🎉','Awesome! All tasks done for today 🎉','Bravo ! Aucune tâche restante 🎉'],mv_tmr:['للغد','Tomorrow','Demain'],
+cal_m_day:['يومي','Day','Jour'],cal_m_week:['أسبوعي','Week','Semaine'],cal_m_month:['شهري','Month','Mois'],
 cal_hdr:['مهام اليوم المحدد: ','Tasks for selected day: ','Tâches du jour : '],cal_empty:['لا توجد مهام في هذا اليوم','No tasks on this day','Aucune tâche ce jour'],
 save:['حفظ','Save','Enregistrer'],cancel:['إلغاء','Cancel','Annuler'],del:['حذف','Delete','Supprimer'],undo:['تراجع','Undo','Annuler'],del_msg:['تم حذف المهمة','Task deleted','Tâche supprimée'],need:['اكتب عنوان المهمة','Enter a task title','Saisis un titre'],
 empty:['ما كاين حتى مهمة هنا. أضف أول مهمة!','No tasks here yet. Add your first one!','Aucune tâche ici. Ajoute la première !'],search:['ابحث في مهامك...','Search your tasks...','Rechercher...'],
 g_over:['متأخرة','Overdue','En retard'],g_today:['اليوم','Today','Aujourd’hui'],g_up:['قادمة','Upcoming','À venir'],g_done:['المكتملة','Completed','Terminées'],
 st_week:['آخر 7 أيام','Last 7 days','7 derniers jours'],st_hmap:['التقويم الحراري (35 يوم)','Activity Heatmap (35 days)','Calendrier (35 jours)'],st_pri:['توزيع الأولويات','Priority split','Répartition'],st_streak:['أيام متتالية','Day streak','Jours de suite'],st_best:['أفضل يوم','Best day','Meilleur jour'],
+st_cmp:['مقارنة الأداء الأسبوعي','Weekly performance comparison','Comparaison hebdomadaire'],st_top_cat:['أكثر تصنيف إنجازاً','Top category','Catégorie principale'],st_wk_rate:['نسبة إنجاز الأسبوع','Weekly rate','Taux hebdo'],st_prev_wk:['الأسبوع السابق','Previous week','Semaine préc.'],
 share_btn:['📤 شارك إنجازي كنص','📤 Share as text','📤 Partager en texte'],
 share_img:['🖼️ بطاقة تقدم كصورة','🖼️ Share progress card','🖼️ Carte progrès (image)'],
 share_txt:['إنجازي على TaskPro اليوم: {d}/{t} مهمة مكتملة ({p}%) | السلسلة: {s} يوم 🔥 | المستوى {l}','My TaskPro progress today: {d}/{t} tasks done ({p}%) | Streak: {s} days 🔥 | Level {l}','Mes progrès sur TaskPro : {d}/{t} tâches ({p}%) | Série : {s} j 🔥 | Niveau {l}'],
@@ -221,13 +227,14 @@ bk_now:['💾 احفظ نسخة','💾 Backup','💾 Sauvegarder'],
 bk_last:['آخر نسخة: ','Last backup: ','Dernière sauvegarde : '],
 bk_never:['لم تحفظ نسخة احتياطية بعد','No backup saved yet','Aucune sauvegarde encore'],
 bk_perm:[' | تخزين دائم: ',' | Persistent storage: ',' | Stockage persistant : '],
+restore_bak:['↩️ استعادة نسخة ما قبل الاستيراد','↩️ Restore pre-import backup','↩️ Restaurer avant import'],
 pr_name:['اسمك','Your name','Ton nom'],pr_lvl:['المستوى','Level','Niveau'],pr_user:['مستخدم','User','Utilisateur'],pr_next:['للمستوى التالي','to next level','avant le niveau suivant'],pr_bad:['الإنجازات','Achievements','Succès'],b1:['أول مهمة','First task','1ère tâche'],b2:['10 مهام','10 tasks','10 tâches'],b3:['50 مهمة','50 tasks','50 tâches'],b4:['أسبوع متواصل','7-day streak','7 jours'],
 rk1:['مبتدئ','Beginner','Débutant'],rk2:['منظم','Organizer','Organisé'],rk3:['مثابر','Consistent','Persévérant'],rk4:['محترف','Pro','Pro'],rk5:['أسطورة','Legend','Légende'],
 rew_t:['متجر المكافآت (بـ XP)','XP Rewards Shop','Boutique XP'],rew_ph:['مكافأة (مثال: قهوة، ألعاب...)','Reward (e.g. Coffee, Gaming...)','Récompense...'],rew_ok:['مبروك! استمتع بمكافأتك 🎉','Enjoy your reward 🎉','Profite de ta récompense 🎉'],rew_no:['نقاط XP غير كافية','Not enough XP','XP insuffisant'],rew_b:['صرف','Redeem','Utiliser'],
 acc_t:['الحساب والمزامنة السحابية','Account & Cloud Sync','Compte & Sync'],acc_off:['غير مسجل الدخول (حفظ محلي)','Not signed in (local)','Déconnecté (local)'],acc_on:['متصل: {e} ({m})','Signed in: {e} ({m})','Connecté : {e} ({m})'],acc_in:['دخول','Sign in','Connexion'],acc_up:['حساب جديد','Sign up','Inscription'],acc_out:['خروج','Sign out','Déconnexion'],acc_sync:['☁️ مزامنة الآن','☁️ Sync now','☁️ Synchroniser'],acc_cfg:['إعدادات Supabase (اختياري للمزامنة بين الأجهزة)','Supabase config (optional cross-device sync)','Config Supabase (optionnel)'],acc_save:['حفظ إعدادات السحابة','Save cloud config','Enregistrer'],acc_synced:['تمت المزامنة السحابية ✅','Cloud sync complete ✅','Synchronisé ✅'],acc_fail:['فشلت المزامنة أو البيانات غير مكتملة','Sync failed or missing config','Échec de sync'],
 se_lang:['اللغة','Language','Langue'],se_theme:['المظهر','Appearance','Apparence'],se_acc:['لون التطبيق','Accent color','Couleur'],th_dark:['داكن','Dark','Sombre'],th_light:['فاتح','Light','Clair'],se_bk:['نسخ احتياطي وحماية البيانات','Backup & data protection','Sauvegarde et protection'],exp:['تصدير نص','Export text','Exporter texte'],imp:['استيراد نص','Import text','Importer texte'],exp_f:['💾 حفظ ملف JSON','💾 Save JSON file','💾 Fichier JSON'],imp_f:['📂 استيراد ملف JSON','📂 Load JSON file','📂 Charger JSON'],
-bkn:['للنقل لهاتف آخر: احفظ ملف JSON أو صدّر النص ثم استورده هناك.','To move to another phone: save the JSON file or export text and import it there.','Pour changer de téléphone : enregistre le fichier JSON ou exporte le texte.'],
-copied:['تم النسخ ✅','Copied ✅','Copié ✅'],cpman:['انسخ النص يدويًا','Copy the text manually','Copie le texte à la main'],imported:['تم الاستيراد ✅','Imported ✅','Importé ✅'],bad:['النص غير صالح','Invalid text','Texte invalide'],se_reset:['مسح كل البيانات','Erase all data','Effacer toutes les données'],cres:['مسح كل المهام والبيانات؟','Erase all tasks and data?','Effacer toutes les données ?'],back:['رجوع','Back','Retour'],
+bkn:['للنقل لهاتف آخر: احفظ ملف JSON (مع بصمة سلامة) أو صدّر النص. يُحفظ تلقائياً احتياط قبل الاستيراد.','To transfer to another phone: save JSON (with integrity checksum) or export text. Auto-backup saved before import.','Pour changer de téléphone : exporte en JSON (avec contrôle d’intégrité). Sauvegarde auto avant import.'],
+copied:['تم النسخ ✅','Copied ✅','Copié ✅'],cpman:['انسخ النص يدويًا','Copy the text manually','Copie le texte à la main'],imported:['تم الاستيراد ودمج البيانات ✅','Imported & merged ✅','Importé et fusionné ✅'],bad:['النص أو بصمة الملف غير صالحة','Invalid text or checksum','Texte ou contrôle invalide'],se_reset:['مسح كل البيانات','Erase all data','Effacer toutes les données'],cres:['مسح كل المهام والبيانات؟','Erase all tasks and data?','Effacer toutes les données ?'],back:['رجوع','Back','Retour'],
 sd1:['ممارسة الرياضة','Work out','Faire du sport'],sd2:['مذاكرة الرياضيات','Study Math','Réviser les maths'],sd3:['قراءة كتاب مفيد','Read a useful book','Lire un livre utile'],sd4:['تعلم لغة جديدة','Learn a new language','Apprendre une langue'],
 cal:['تذكير في التقويم','Add reminder to Calendar','Rappel dans le Calendrier'],clr:['🧹 مسح المهام المكتملة','🧹 Clear completed tasks','🧹 Effacer les tâches terminées'],cclr:['مسح المهام المكتملة؟ تبقى نقاطك وإحصائياتك.','Clear completed tasks? Your points and stats are kept.','Effacer les tâches terminées ? Points et stats conservés.'],party:['🎉 برافو! أكملت كل مهامك','🎉 Great job! All tasks done','🎉 Bravo ! Tout est terminé'],
 goal:['هدف اليوم','Daily goal','Objectif du jour'],goal_u:['مهام','tasks','tâches'],goal_ok:['🎯 حققت هدف اليوم!','🎯 Daily goal reached!','🎯 Objectif atteint !'],nxt:['التالي عليك الآن','Up next for you','À faire maintenant'],
@@ -261,6 +268,7 @@ function p2(n){return n<10?'0'+n:''+n}
 function ds(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
 function pd(s){var a=(s||'').split('-');return new Date(+a[0]||2026,(+a[1]||1)-1,+a[2]||1)}
 function add(n){var d=new Date();d.setDate(d.getDate()+n);return ds(d)}
+function addFrom(baseStr,n){var d=pd(baseStr);d.setDate(d.getDate()+n);return ds(d)}
 function today(){return ds(new Date())}
 function cleanSbUrl(u){return String(u||'').trim().replace(/^\[+|\]+$/g,'').replace(/\/+$/,'')}
 function cleanSbKey(k){return String(k||'').trim().replace(/^\[+|\]+$/g,'')}
@@ -339,23 +347,49 @@ function render(){
  var L=filt(S.flt);$('list').innerHTML=L.length?L.map(function(t){return card(t,d)}).join(''):'<div class="empty">'+T('empty')+'</div>';
  renderCal();renderTasks();renderStats();renderProf();updateSyncUI();bindSwipe();
 }
-/* التقويم الشهري */
-var CAL_CUR=new Date(new Date().getFullYear(),new Date().getMonth(),1),CAL_SEL=today();
-function shiftMonth(d){CAL_CUR=new Date(CAL_CUR.getFullYear(),CAL_CUR.getMonth()+d,1);renderCal()}
+/* التقويم المتطور (يومي / أسبوعي / شهري) */
+var CAL_MODE='month',CAL_CUR=new Date(new Date().getFullYear(),new Date().getMonth(),1),CAL_SEL=today();
+function setCalMode(m){CAL_MODE=m;renderCal()}
+function shiftCal(d){
+ if(CAL_MODE==='day'){CAL_SEL=addFrom(CAL_SEL,d);var dt=pd(CAL_SEL);CAL_CUR=new Date(dt.getFullYear(),dt.getMonth(),1)}
+ else if(CAL_MODE==='week'){CAL_SEL=addFrom(CAL_SEL,d*7);var dt2=pd(CAL_SEL);CAL_CUR=new Date(dt2.getFullYear(),dt2.getMonth(),1)}
+ else{CAL_CUR=new Date(CAL_CUR.getFullYear(),CAL_CUR.getMonth()+d,1)}
+ renderCal()
+}
 function renderCal(){
- var y=CAL_CUR.getFullYear(),m=CAL_CUR.getMonth();
- $('calTitle').textContent=CAL_CUR.toLocaleDateString(LOC[LC[LI]],{month:'long',year:'numeric'});
- var firstDow=new Date(y,m,1).getDay(),daysInMonth=new Date(y,m+1,0).getDate();
- var dows=[];for(var k=0;k<7;k++)dows.push(new Date(2026,11,20+k).toLocaleDateString(LOC[LC[LI]],{weekday:'short'}));
- var h=dows.map(function(x){return '<div class="cal-dow">'+x+'</div>'}).join('');
- for(var b=0;b<firstDow;b++)h+='<div class="cal-d out"></div>';
- for(var day=1;day<=daysInMonth;day++){
-  var key=y+'-'+p2(m+1)+'-'+p2(day);
-  var has=S.tasks.some(function(t){return appears(t,key)});
-  var cls='cal-d'+(key===today()?' tod':'')+(key===CAL_SEL?' sel':'');
-  h+='<div class="'+cls+'" onclick="CAL_SEL=\''+key+'\';renderCal()">'+day+(has?'<span class="cal-dot"></span>':'')+'</div>';
+ $('calModes').innerHTML=[['day','cal_m_day'],['week','cal_m_week'],['month','cal_m_month']].map(function(m){return '<button class="'+(CAL_MODE===m[0]?'on':'')+'" onclick="setCalMode(\''+m[0]+'\')">'+T(m[1])+'</button>'}).join('');
+ var selDt=pd(CAL_SEL),body='';
+ if(CAL_MODE==='day'){
+  $('calTitle').textContent=selDt.toLocaleDateString(LOC[LC[LI]],{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  var dtList=S.tasks.filter(function(t){return appears(t,CAL_SEL)});
+  var dnCnt=dtList.filter(function(t){return isDone(t,CAL_SEL)}).length;
+  body='<div class="lbl" style="text-align:center;margin:4px 0 0">'+dnCnt+' / '+dtList.length+' '+T('s_done')+'</div>';
+ }else if(CAL_MODE==='week'){
+  var startKey=addFrom(CAL_SEL,-selDt.getDay()),endKey=addFrom(startKey,6);
+  $('calTitle').textContent=startKey+' → '+endKey;
+  var rows='';
+  for(var i=0;i<7;i++){
+   var k=addFrom(startKey,i),arr=S.tasks.filter(function(t){return appears(t,k)}),dn=arr.filter(function(t){return isDone(t,k)}).length;
+   var lbl=pd(k).toLocaleDateString(LOC[LC[LI]],{weekday:'short',day:'numeric',month:'short'});
+   rows+='<div class="wk-row'+(k===CAL_SEL?' sel':'')+'" onclick="CAL_SEL=\''+k+'\';renderCal()"><b>'+lbl+'</b><span class="lbl" style="margin:0">'+dn+'/'+arr.length+'</span></div>';
+  }
+  body=rows;
+ }else{
+  var y=CAL_CUR.getFullYear(),m=CAL_CUR.getMonth();
+  $('calTitle').textContent=CAL_CUR.toLocaleDateString(LOC[LC[LI]],{month:'long',year:'numeric'});
+  var firstDow=new Date(y,m,1).getDay(),daysInMonth=new Date(y,m+1,0).getDate();
+  var dows=[];for(var k=0;k<7;k++)dows.push(new Date(2026,11,20+k).toLocaleDateString(LOC[LC[LI]],{weekday:'short'}));
+  var h='<div class="cal-g">'+dows.map(function(x){return '<div class="cal-dow">'+x+'</div>'}).join('');
+  for(var b=0;b<firstDow;b++)h+='<div class="cal-d out"></div>';
+  for(var day=1;day<=daysInMonth;day++){
+   var key=y+'-'+p2(m+1)+'-'+p2(day);
+   var has=S.tasks.some(function(t){return appears(t,key)});
+   var cls='cal-d'+(key===today()?' tod':'')+(key===CAL_SEL?' sel':'');
+   h+='<div class="'+cls+'" onclick="CAL_SEL=\''+key+'\';renderCal()">'+day+(has?'<span class="cal-dot"></span>':'')+'</div>';
+  }
+  body=h+'</div>';
  }
- $('calGrid').innerHTML=h;
+ $('calBody').innerHTML=body;
  $('calSelHdr').textContent=T('cal_hdr')+CAL_SEL;
  var list=S.tasks.filter(function(t){return appears(t,CAL_SEL)}).sort(sorter);
  $('calList').innerHTML=list.length?list.map(function(t){return card(t,CAL_SEL)}).join(''):'<div class="empty">'+T('cal_empty')+'</div>';
@@ -407,12 +441,28 @@ function shareProgImg(){
   else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='taskpro-progress.png';document.body.appendChild(a);a.click();a.remove();toast(T('copied'))}
  },'image/png');
 }
+function weekStats(offsetWeeks){
+ var base=offsetWeeks*7,done=0,total=0,focusMin=0;
+ for(var i=0;i<7;i++){
+  var d=add(base-i),arr=S.tasks.filter(function(t){return appears(t,d)});
+  total+=arr.length;done+=arr.filter(function(t){return isDone(t,d)}).length;
+  var f=(S.focus&&S.focus[d])||{};focusMin+=(f.m||0);
+ }
+ return {done:done,total:total,pct:total?Math.round(done*100/total):0,focusMin:focusMin};
+}
+function topCategory(){
+ var map={};S.tasks.forEach(function(t){var c=t.cat||'gen';map[c]=(map[c]||0)+(isDone(t,today())?1:0.5)});
+ var best='gen',mx=-1;for(var k in map){if(map[k]>mx){mx=map[k];best=k}}return T('c_'+best);
+}
 function renderStats(){
  var d=today(),ev=events(),tot=S.tasks.length,cm=S.tasks.filter(function(t){return isDone(t,d)}).length,pg=tot?Math.round(cm*100/tot):0,cnt={};ev.forEach(function(e){cnt[e]=(cnt[e]||0)+1});
  var best=0;for(var k in cnt)best=Math.max(best,cnt[k]);var days=[],mx=1;for(var i=6;i>=0;i--){var x=add(-i);days.push([x,cnt[x]||0]);mx=Math.max(mx,cnt[x]||0)}
  var hm=[];for(var j=34;j>=0;j--){var dx=add(-j),c=cnt[dx]||0,lv=c>=5?'l4':c>=3?'l3':c>=2?'l2':c>=1?'l1':'';hm.push('<i class="'+lv+'" title="'+dx+': '+c+'"></i>')}
  var pc={h:0,m:0,l:0};S.tasks.forEach(function(t){pc[t.pri||'m']++});var a=tot?pc.h*100/tot:0,b=a+(tot?pc.m*100/tot:0);
+ var w0=weekStats(0),w1=weekStats(-1),diffPct=w0.pct-w1.pct;
  $('sv').innerHTML='<div class="card"><div class="ring" style="background:conic-gradient(var(--pu) 0 '+pg+'%,var(--in) '+pg+'% 100%)"><div>'+pg+'%</div></div><div style="text-align:center;color:var(--mu);font-size:13px">'+T('s_prog')+'</div><button class="btn" style="margin-top:12px" onclick="shareProgImg()">'+T('share_img')+'</button><button class="btn s" onclick="shareProg()">'+T('share_btn')+'</button></div>'+
+ '<h2>'+T('st_cmp')+'</h2><div class="card"><div class="two" style="margin-bottom:8px"><div class="card"><b>'+w0.pct+'%</b><span>'+T('st_wk_rate')+' ('+w0.done+'/'+w0.total+')</span></div><div class="card"><b>'+w1.pct+'%</b><span>'+T('st_prev_wk')+' ('+w1.done+'/'+w1.total+')</span></div></div>'+
+ '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><span class="cmp-pill '+(diffPct>=0?'up':'dn')+'">'+(diffPct>=0?'▲ +':'▼ ')+diffPct+'%</span><span class="lbl" style="margin:0">'+T('st_top_cat')+': <b>'+topCategory()+'</b></span></div></div>'+
  '<div class="two"><div class="card"><b>'+streak(ev)+' 🔥</b><span>'+T('st_streak')+'</span></div><div class="card"><b>'+best+'</b><span>'+T('st_best')+'</span></div></div>'+
  '<h2>'+T('st_hmap')+'</h2><div class="card"><div class="hmap">'+hm.join('')+'</div></div>'+
  '<h2>'+T('st_week')+'</h2><div class="card"><div class="bars">'+days.map(function(x){return '<div><b>'+(x[1]||'')+'</b><i style="height:'+Math.round(x[1]*85/mx)+'%"></i>'+pd(x[0]).toLocaleDateString(LOC[LC[LI]],{weekday:'short'})+'</div>'}).join('')+'</div></div>'+
@@ -629,10 +679,23 @@ function setsUI(){
  $('alg').innerHTML=[true,false].map(function(v){return '<button class="'+((S.alerts!==false)===v?'on':'')+'" onclick="S.alerts='+v+';save(true);setsUI()">'+T(v?'on':'off')+'</button>'}).join('');$('mtm').value=S.mt||'08:00';$('etm').value=S.et||'21:00';nStatus();bkStatus()}
 function setAcc(a){S.acc=a;save();document.documentElement.setAttribute('data-accent',a);setsUI();vib(10)}
 function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2800)}
-function dlJSON(){S.lastBackup=today();save(true);var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='taskpro-backup.json';document.body.appendChild(a);a.click();a.remove();render();toast(T('copied'))}
+/* حماية النسخ الاحتياطي والنقل الآمن */
+function calcChecksum(str){var sum=0;for(var i=0;i<str.length;i++)sum=(sum*31+str.charCodeAt(i))>>>0;return sum.toString(16)}
+function buildBackupBundle(){var raw=JSON.stringify(S);return {app:'TaskPro',version:2,exportedAt:new Date().toISOString(),checksum:calcChecksum(raw),data:S}}
+function dlJSON(){S.lastBackup=today();save(true);var b=buildBackupBundle();var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(b,null,2)],{type:'application/json'}));a.download='taskpro-backup-v2.json';document.body.appendChild(a);a.click();a.remove();render();toast(T('copied'))}
 function impFile(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$('xd').value=r.result;impD()};r.readAsText(f);e.target.value=''}
-function expD(){S.lastBackup=today();save(true);var t=JSON.stringify(S);$('xd').value=t;try{navigator.clipboard.writeText(t).then(function(){$('xm').textContent=T('copied')},function(){$('xm').textContent=T('cpman')})}catch(e){$('xm').textContent=T('cpman')}render()}
-function impD(){try{var d=JSON.parse($('xd').value);if(!d||!Array.isArray(d.tasks))throw 0;S=Object.assign(S,d);save();render();setLang(LI);$('xm').textContent=T('imported')}catch(e){$('xm').textContent=T('bad')}}
+function expD(){S.lastBackup=today();save(true);var t=JSON.stringify(buildBackupBundle());$('xd').value=t;try{navigator.clipboard.writeText(t).then(function(){$('xm').textContent=T('copied')},function(){$('xm').textContent=T('cpman')})}catch(e){$('xm').textContent=T('cpman')}render()}
+function impD(){try{var p=JSON.parse($('xd').value);var inc=p;
+ if(p&&p.data&&Array.isArray(p.data.tasks)){
+  if(p.checksum&&calcChecksum(JSON.stringify(p.data))!==p.checksum)throw 0;
+  inc=p.data;
+ }
+ if(!inc||!Array.isArray(inc.tasks))throw 0;
+ try{localStorage.setItem(PRE_BAK,JSON.stringify(S))}catch(e){}
+ var keepCloud=S.cloud,keepAcc=S.account;
+ S=Object.assign({},S,inc,{tasks:mergeTasks(inc.tasks,S.tasks),cloud:keepCloud,account:keepAcc});
+ S.lastBackup=today();save(true);render();setLang(LI);$('xm').textContent=T('imported')}catch(e){$('xm').textContent=T('bad')}}
+function restorePreImport(){try{var raw=localStorage.getItem(PRE_BAK);if(!raw){toast(T('bad'));return}var bak=JSON.parse(raw);if(!bak||!Array.isArray(bak.tasks)){toast(T('bad'));return}S=bak;save(true);render();setLang(LI);toast(T('imported'))}catch(e){toast(T('bad'))}}
 function resetAll(){if(!confirm(T('cres')))return;try{localStorage.removeItem(K)}catch(e){}S=load();S.lang=LC[LI];S.seeded=false;seed();setLang(LI)}
 function cycLang(){setLang((LI+1)%3)}
 function setTh(k){S.th=k;save();setLang(LI)}
